@@ -1,66 +1,79 @@
-import { History } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { OrderHistoryEvent } from '../types/order';
 import { DOT_TONE_CLASSES } from '../lib/tones';
 
 interface OrderHistoryProps {
   events: OrderHistoryEvent[];
+  hasUserActions: boolean;
 }
 
-export function OrderHistory({ events }: OrderHistoryProps) {
-  return (
-    <section
-      aria-label="История обработки заявки"
-      className="print-card rounded-lg border border-line bg-surface p-4 sm:p-5"
-    >
-      <div className="flex items-center justify-between gap-2 mb-3.5">
-        <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          <h2 className="text-[13.5px] font-semibold text-ink tracking-tight">
-            События по заявке
-          </h2>
-        </div>
-        <span className="font-mono text-[11px] text-ink-faint tabular-nums">
-          {events.length}
-        </span>
-      </div>
+/**
+ * Quiet collapsible history footer — keeps the main document uncluttered
+ * while letting buyers and reviewers inspect the full timeline on click
+ * (and auto-expands when the user performs a demo action).
+ */
+export function OrderHistory({ events, hasUserActions }: OrderHistoryProps) {
+  const [open, setOpen] = useState(false);
 
-      <ol className="space-y-4">
-        {events.map((event, idx) => (
-          <li key={event.id} className="relative flex gap-3">
-            <div className="flex flex-col items-center">
+  useEffect(() => {
+    if (hasUserActions) setOpen(true);
+  }, [hasUserActions, events.length]);
+
+  return (
+    <section aria-label="История обработки заявки" className="pt-6 border-t border-line">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-2 text-left text-[13px] font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          {open ? (
+            <ChevronDown className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+          ) : (
+            <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+          )}
+          <span>История обработки</span>
+          <span className="font-mono text-[11.5px] text-ink-faint tabular-nums">
+            ({events.length})
+          </span>
+        </span>
+        <span className="text-[11.5px] text-ink-faint">
+          {open ? 'Скрыть' : 'Показать'}
+        </span>
+      </button>
+
+      {open && (
+        <ol className="mt-4 space-y-3 pl-5">
+          {events.map((event) => (
+            <li key={event.id} className="flex items-start gap-3">
               <span
-                className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${DOT_TONE_CLASSES[event.tone]}`}
+                className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${DOT_TONE_CLASSES[event.tone]}`}
                 aria-hidden="true"
               />
-              {idx < events.length - 1 && (
-                <span
-                  className="mt-1.5 w-px flex-1 bg-line"
-                  aria-hidden="true"
-                />
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1 pb-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <p className="text-[13px] font-medium text-ink leading-snug">
-                  {event.title}
-                  {event.isUserAction && (
-                    <span className="ml-2 inline-flex rounded border border-accent-border bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent align-middle">
-                      Ваше действие
-                    </span>
-                  )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <p className="text-[13px] font-medium text-ink leading-snug">
+                    {event.title}
+                    {event.isUserAction && (
+                      <span className="ml-2 text-[11px] font-medium text-accent">
+                        Ваше действие
+                      </span>
+                    )}
+                  </p>
+                  <span className="text-[11.5px] text-ink-faint shrink-0">
+                    {event.timeLabel}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[12px] text-ink-muted leading-snug">
+                  {event.detail}
                 </p>
-                <span className="text-[11px] text-ink-muted shrink-0">
-                  {event.timeLabel}
-                </span>
               </div>
-              <p className="mt-0.5 text-[12px] text-ink-muted leading-snug">
-                {event.detail}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

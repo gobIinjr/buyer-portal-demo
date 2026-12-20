@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { ChevronDown, ChevronUp, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import {
   DEFAULT_PAYMENT_STATUS,
   DEFAULT_PROCESSING_STATUS,
@@ -8,8 +7,8 @@ import {
   PAYMENT_STATUS_ORDER,
   SCENARIO_ORDER,
 } from '../data/scenarios';
+import { SUPPLIER_INFO } from '../data/scenarios';
 import type { OrderProcessingStatus, PaymentStatus } from '../types/order';
-import { BADGE_TONE_CLASSES, DOT_TONE_CLASSES } from '../lib/tones';
 
 interface DemoToolbarProps {
   processingStatus: OrderProcessingStatus;
@@ -20,6 +19,11 @@ interface DemoToolbarProps {
   onReset: () => void;
 }
 
+/**
+ * Quiet top utility bar inspired by Stripe Hosted Invoice / Odoo Portal:
+ * no borders or competing cards — just brand, training notice, and two compact
+ * reviewer controls so the white document sheet below breathes completely.
+ */
 export function DemoToolbar({
   processingStatus,
   paymentStatus,
@@ -28,150 +32,86 @@ export function DemoToolbar({
   onSelectPaymentStatus,
   onReset,
 }: DemoToolbarProps) {
-  const [expandedMobile, setExpandedMobile] = useState(false);
-
   const isModified =
     processingStatus !== DEFAULT_PROCESSING_STATUS ||
     paymentStatus !== DEFAULT_PAYMENT_STATUS ||
     hasCustomEvents;
 
-  const activeScenario = ORDER_SCENARIOS[processingStatus];
-
   return (
-    <section
-      aria-label="Переключатель состояний для демонстрации прототипа"
-      className="no-print rounded-lg border border-dashed border-line-strong bg-surface px-3.5 py-2.5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setExpandedMobile((v) => !v)}
-          className="flex items-center gap-2 text-left sm:cursor-default"
-          aria-expanded={expandedMobile}
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5 text-ink-muted shrink-0" aria-hidden="true" />
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-            Демо-режим состояний
-          </span>
-          <span className="hidden xl:inline text-[11px] text-ink-muted font-normal">
-            — независимое переключение обработки и оплаты
-          </span>
-          <span className="sm:hidden ml-1 text-ink-muted">
-            {expandedMobile ? (
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </span>
-        </button>
-
-        <div className="flex items-center gap-2">
-          <div className="flex sm:hidden items-center">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${BADGE_TONE_CLASSES[activeScenario.tone]}`}
+    <header className="no-print w-full">
+      <div className="mx-auto max-w-[980px] px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 text-[12px]">
+        {/* Brand mark + quiet training label */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className="h-6 w-6 rounded-md bg-primary text-white flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${DOT_TONE_CLASSES[activeScenario.tone]}`} />
-              {activeScenario.shortLabel}
-            </span>
+              <circle cx="12" cy="12" r="7.5" />
+              <circle cx="12" cy="12" r="2.6" />
+            </svg>
           </div>
+          <span className="font-semibold text-ink tracking-tight">{SUPPLIER_INFO.brand}</span>
+          <span className="hidden sm:inline text-ink-faint">·</span>
+          <span className="hidden sm:inline text-ink-muted">Учебный прототип</span>
+        </div>
+
+        {/* Reviewer state selectors (quiet, inline) */}
+        <div
+          aria-label="Переключатель состояний для демонстрации прототипа"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span className="hidden md:inline text-[11px] text-ink-faint mr-0.5">Демо:</span>
+
+          <select
+            value={processingStatus}
+            onChange={(e) =>
+              onSelectProcessingStatus(e.target.value as OrderProcessingStatus)
+            }
+            aria-label="Демо-этап обработки заявки"
+            className="rounded-md bg-surface/90 px-2.5 py-1 text-[12px] font-medium text-ink-secondary shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-black/6 hover:text-ink focus:ring-accent cursor-pointer"
+          >
+            {SCENARIO_ORDER.map((id) => (
+              <option key={id} value={id}>
+                Этап: {ORDER_SCENARIOS[id].label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={paymentStatus}
+            onChange={(e) => onSelectPaymentStatus(e.target.value as PaymentStatus)}
+            aria-label="Демо-статус оплаты"
+            className="rounded-md bg-surface/90 px-2.5 py-1 text-[12px] font-medium text-ink-secondary shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-black/6 hover:text-ink focus:ring-accent cursor-pointer"
+          >
+            {PAYMENT_STATUS_ORDER.map((id) => (
+              <option key={id} value={id}>
+                Оплата: {PAYMENT_STATUS_META[id].label}
+              </option>
+            ))}
+          </select>
 
           {isModified && (
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-subtle px-2 py-1 text-[11px] font-medium text-ink-secondary hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+              title="Вернуть исходное состояние order.json"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-ink-muted hover:text-ink transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>К исходному order.json</span>
+              <span>Сброс</span>
             </button>
           )}
         </div>
       </div>
-
-      <div
-        className={`${
-          expandedMobile ? 'mt-2.5 flex' : 'hidden sm:mt-2 sm:flex'
-        } flex-col min-[1400px]:flex-row min-[1400px]:items-center gap-2 pt-2 border-t border-line`}
-      >
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Статус обработки">
-            <span className="text-[10px] font-semibold text-ink-faint uppercase tracking-wide mr-0.5">
-              Этап:
-            </span>
-            {SCENARIO_ORDER.map((id) => {
-              const scenario = ORDER_SCENARIOS[id];
-              const isSelected = id === processingStatus;
-              const isDefault = id === DEFAULT_PROCESSING_STATUS;
-
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  title={
-                    isDefault
-                      ? `${scenario.label} (исходное состояние из order.json)`
-                      : scenario.label
-                  }
-                  onClick={() => onSelectProcessingStatus(id)}
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-surface text-ink-secondary border-line hover:bg-surface-subtle hover:text-ink'
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                      isSelected ? 'bg-white' : DOT_TONE_CLASSES[scenario.tone]
-                    }`}
-                  />
-                  <span>{scenario.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="hidden min-[1400px]:block w-px h-4 bg-line shrink-0 mx-0.5" aria-hidden="true" />
-
-        <div className="shrink-0">
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Статус оплаты">
-            <span className="text-[10px] font-semibold text-ink-faint uppercase tracking-wide mr-0.5">
-              Оплата:
-            </span>
-            {PAYMENT_STATUS_ORDER.map((id) => {
-              const meta = PAYMENT_STATUS_META[id];
-              const isSelected = id === paymentStatus;
-
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  title={meta.label}
-                  onClick={() => onSelectPaymentStatus(id)}
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                    isSelected
-                      ? BADGE_TONE_CLASSES[meta.tone]
-                      : 'bg-surface text-ink-secondary border-line hover:bg-surface-subtle hover:text-ink'
-                  }`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${DOT_TONE_CLASSES[meta.tone]}`} />
-                  <span>{meta.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {activeScenario.hasSyntheticItem10 && (
-        <p className="mt-2 text-[11px] text-ink-muted leading-snug">
-          Демо-превью: у позиции №10 показана условная расценка (+6 600,00 ₽). Исходные{' '}
-          <span className="font-mono">order.json</span> и PDF{' '}
-          <span className="font-mono">DEMO-853933</span> содержат 9 позиций на 131 786,00 ₽.
-        </p>
-      )}
-    </section>
+    </header>
   );
 }
