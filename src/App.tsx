@@ -4,7 +4,6 @@ import {
   DEFAULT_PAYMENT_STATUS,
   DEFAULT_PROCESSING_STATUS,
   ORDER_SCENARIOS,
-  PAYMENT_STATUS_META,
   isValidPaymentStatus,
   isValidProcessingStatus,
 } from './data/scenarios';
@@ -22,7 +21,7 @@ import type {
   PositionFilter,
   PositionSort,
 } from './types/order';
-import { BADGE_TONE_CLASSES, DOT_TONE_CLASSES } from './lib/tones';
+import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DemoToolbar } from './components/DemoToolbar';
 import { OrderStepper } from './components/OrderStepper';
@@ -93,7 +92,7 @@ export function App() {
     };
   }, []);
 
-  // Keep query string in sync for easy bookmarking/sharing of demo states
+  // Keep query string in sync for bookmarking/sharing demo states
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
@@ -111,7 +110,6 @@ export function App() {
   }, [processingStatus, paymentStatus]);
 
   const scenario = ORDER_SCENARIOS[processingStatus];
-  const paymentMeta = PAYMENT_STATUS_META[paymentStatus];
 
   const effectiveItems = useMemo(
     () => deriveEffectiveItems(ORDER_DATA, processingStatus),
@@ -192,6 +190,21 @@ export function App() {
     showToast(`Скачивается учебный счёт ${ORDER_DATA.invoice.filename}`);
   };
 
+  const handleGoToSpec = () => {
+    setFilter('all');
+    document.getElementById('spec-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleFocusUnprocessed = () => {
+    setFilter('unprocessed');
+    setQuery('');
+    document.getElementById('spec-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleGoToRequisites = () => {
+    document.getElementById('requisites-card')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const handleSubmitClarification = (optionLabel: string, comment: string) => {
     appendUserEvent(
       'Отправлен ответ по позиции №10',
@@ -213,136 +226,118 @@ export function App() {
   };
 
   const handleRequestChange = (comment: string) => {
-    appendUserEvent(
-      'Запрошено изменение предложения',
-      comment,
-      'warn',
-    );
+    appendUserEvent('Запрошено изменение предложения', comment, 'warn');
     showToast('Запрос передан менеджеру и записан в события (демо).');
   };
 
   const handleSendPositionQuestion = (itemId: number, question: string) => {
-    appendUserEvent(
-      `Вопрос по позиции №${itemId}`,
-      question,
-      'accent',
-    );
+    appendUserEvent(`Вопрос по позиции №${itemId}`, question, 'accent');
     showToast(`Вопрос по позиции №${itemId} добавлен в историю (демо).`);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink">
-      <Header
-        payerName={ORDER_DATA.payer.name}
-        orderNumber={ORDER_DATA.number}
+    <div className="min-h-screen flex bg-canvas text-ink">
+      {/* Slim Left Sidebar (lg+) */}
+      <Sidebar
+        payer={ORDER_DATA.payer}
+        invoice={ORDER_DATA.invoice}
+        invoiceAvailable={scenario.invoiceAvailable}
+        totalCount={metrics.totalCount}
+        unprocessedCount={metrics.unprocessedCount}
+        activeFilter={filter}
+        onGoToSpec={handleGoToSpec}
+        onGoToPending={handleFocusUnprocessed}
+        onPreviewInvoice={() => setPreviewOpen(true)}
+        onGoToRequisites={handleGoToRequisites}
+        onDownloadInvoice={handleDownloadInvoice}
       />
 
-      <main className="flex-1 mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
-        {/* Reviewer State Switcher */}
-        <DemoToolbar
-          processingStatus={processingStatus}
-          paymentStatus={paymentStatus}
-          hasCustomEvents={customEvents.length > 0}
-          onSelectProcessingStatus={handleSelectProcessingStatus}
-          onSelectPaymentStatus={setPaymentStatus}
-          onReset={handleReset}
+      {/* Main Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <Header
+          orderNumber={ORDER_DATA.number}
+          invoice={ORDER_DATA.invoice}
+          invoiceAvailable={scenario.invoiceAvailable}
+          onDownloadInvoice={handleDownloadInvoice}
+          onCopyInvoiceNumber={() => handleCopy('Номер счёта', ORDER_DATA.invoice.number)}
         />
 
-        {/* Order Heading & Two Separate Status Badges */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <p className="text-[12px] font-medium text-ink-muted">
-              Заявка на поставку · {ORDER_DATA.payer.name}
+        <main className="flex-1 w-full max-w-[1360px] px-4 sm:px-5 2xl:px-7 py-4 sm:py-5 space-y-3.5">
+          {/* Reviewer State Switcher */}
+          <DemoToolbar
+            processingStatus={processingStatus}
+            paymentStatus={paymentStatus}
+            hasCustomEvents={customEvents.length > 0}
+            onSelectProcessingStatus={handleSelectProcessingStatus}
+            onSelectPaymentStatus={setPaymentStatus}
+            onReset={handleReset}
+          />
+
+          {/* Order Identity + Dual Statuses + Compact Horizontal Stepper */}
+          <OrderStepper
+            orderNumber={ORDER_DATA.number}
+            invoice={ORDER_DATA.invoice}
+            payer={ORDER_DATA.payer}
+            scenario={scenario}
+            paymentStatus={paymentStatus}
+            metrics={metrics}
+          />
+
+          {/* Two-Column Precision Grid (stacks cleanly below xl; summary first on mobile!) */}
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_304px] 2xl:grid-cols-[minmax(0,1fr)_330px] gap-4 items-start">
+            <div className="order-2 xl:order-1 space-y-3.5 min-w-0">
+              <ClarificationPanel
+                status={processingStatus}
+                onSubmitClarification={handleSubmitClarification}
+                onApproveOffer={handleApproveOffer}
+                onRequestChange={handleRequestChange}
+              />
+
+              <PositionsSection
+                items={visibleItems}
+                metrics={metrics}
+                filter={filter}
+                query={query}
+                sort={sort}
+                onFilterChange={setFilter}
+                onQueryChange={setQuery}
+                onSortChange={setSort}
+                onSelectItem={(item) => setSelectedItemId(item.id)}
+              />
+
+              <OrderHistory events={combinedHistory} />
+            </div>
+
+            <div className="order-1 xl:order-2 min-w-0">
+              <OrderSummaryRail
+                orderNumber={ORDER_DATA.number}
+                invoice={ORDER_DATA.invoice}
+                payer={ORDER_DATA.payer}
+                scenario={scenario}
+                paymentStatus={paymentStatus}
+                metrics={metrics}
+                onDownloadInvoice={handleDownloadInvoice}
+                onPreviewInvoice={() => setPreviewOpen(true)}
+                onCopy={handleCopy}
+                onFocusUnprocessed={handleFocusUnprocessed}
+              />
+            </div>
+          </div>
+        </main>
+
+        <footer className="mt-8 border-t border-line bg-surface">
+          <div className="max-w-[1360px] px-4 sm:px-5 2xl:px-7 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11.5px] text-ink-muted">
+            <p>
+              Фронтенд-прототип кабинета покупателя · Данные загружены из учебного{' '}
+              <span className="font-mono">order.json</span>.
             </p>
-            <h1 className="mt-0.5 text-[24px] sm:text-[28px] font-semibold tracking-tight text-ink leading-tight">
-              Заявка №{ORDER_DATA.number}
-            </h1>
+            <p>
+              Все реквизиты и документ <span className="font-mono">DEMO-{ORDER_DATA.number}</span>{' '}
+              вымышленные.
+            </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border bg-surface px-1 py-1 border-line shadow-[0_1px_1px_rgba(15,23,42,0.03)]">
-              <span className="pl-2 text-[11px] font-medium text-ink-muted">
-                Обработка
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${BADGE_TONE_CLASSES[scenario.tone]}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${DOT_TONE_CLASSES[scenario.tone]}`} />
-                {scenario.label}
-              </span>
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 rounded-full border bg-surface px-1 py-1 border-line shadow-[0_1px_1px_rgba(15,23,42,0.03)]">
-              <span className="pl-2 text-[11px] font-medium text-ink-muted">
-                Оплата
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${BADGE_TONE_CLASSES[paymentMeta.tone]}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${DOT_TONE_CLASSES[paymentMeta.tone]}`} />
-                {paymentMeta.shortLabel}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Main 2-column grid (single column on mobile with summary first!) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_348px] gap-5 items-start">
-          {/* Primary Workspace Column */}
-          <div className="order-2 lg:order-1 space-y-5 min-w-0">
-            <OrderStepper scenario={scenario} metrics={metrics} />
-
-            <ClarificationPanel
-              status={processingStatus}
-              onSubmitClarification={handleSubmitClarification}
-              onApproveOffer={handleApproveOffer}
-              onRequestChange={handleRequestChange}
-            />
-
-            <PositionsSection
-              items={visibleItems}
-              metrics={metrics}
-              filter={filter}
-              query={query}
-              sort={sort}
-              onFilterChange={setFilter}
-              onQueryChange={setQuery}
-              onSortChange={setSort}
-              onSelectItem={(item) => setSelectedItemId(item.id)}
-            />
-
-            <OrderHistory events={combinedHistory} />
-          </div>
-
-          {/* Summary, Invoice & Requisites Rail (top on mobile) */}
-          <div className="order-1 lg:order-2 min-w-0">
-            <OrderSummaryRail
-              orderNumber={ORDER_DATA.number}
-              invoice={ORDER_DATA.invoice}
-              payer={ORDER_DATA.payer}
-              scenario={scenario}
-              paymentStatus={paymentStatus}
-              metrics={metrics}
-              onDownloadInvoice={handleDownloadInvoice}
-              onPreviewInvoice={() => setPreviewOpen(true)}
-              onCopy={handleCopy}
-            />
-          </div>
-        </div>
-      </main>
-
-      <footer className="mt-10 border-t border-line bg-surface">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-ink-muted">
-          <p>
-            Фронтенд-прототип кабинета покупателя · Данные загружены из учебного{' '}
-            <span className="font-mono">order.json</span>.
-          </p>
-          <p>
-            Все реквизиты и документ <span className="font-mono">DEMO-{ORDER_DATA.number}</span>{' '}
-            вымышленные.
-          </p>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       <PositionDetailModal
         item={selectedItem}

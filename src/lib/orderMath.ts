@@ -11,16 +11,20 @@ import { formatEtaText } from './format';
 export interface ShippingGroup {
   eta: string;
   count: number;
+  totalQuantity: number;
+  subtotalKopecks: number;
   itemIds: number[];
 }
 
 export interface OrderMetrics {
   totalCount: number;
+  totalQuantity: number;
   matchedCount: number;
   pendingCount: number;
   queuedCount: number;
   clarificationCount: number;
   unprocessedCount: number;
+  unprocessedQuantity: number;
   matchedTotalKopecks: number;
   hasSyntheticItems: boolean;
   syntheticDeltaKopecks: number;
@@ -89,13 +93,20 @@ export function computeOrderMetrics(items: EffectiveOrderItem[]): OrderMetrics {
   let pendingCount = 0;
   let queuedCount = 0;
   let clarificationCount = 0;
+  let totalQuantity = 0;
+  let unprocessedQuantity = 0;
   let matchedTotalKopecks = 0;
   let syntheticDeltaKopecks = 0;
   let hasSyntheticItems = false;
 
-  const etaMap = new Map<string, number[]>();
+  const etaMap = new Map<
+    string,
+    { itemIds: number[]; totalQuantity: number; subtotalKopecks: number }
+  >();
 
   for (const item of items) {
+    totalQuantity += item.quantity;
+
     if (item.status === 'matched') {
       matchedCount += 1;
       matchedTotalKopecks += item.lineTotalKopecks ?? 0;
@@ -105,30 +116,47 @@ export function computeOrderMetrics(items: EffectiveOrderItem[]): OrderMetrics {
       }
       if (item.shippingEta) {
         const key = formatEtaText(item.shippingEta);
-        const existing = etaMap.get(key) ?? [];
-        existing.push(item.id);
+        const existing = etaMap.get(key) ?? {
+          itemIds: [],
+          totalQuantity: 0,
+          subtotalKopecks: 0,
+        };
+        existing.itemIds.push(item.id);
+        existing.totalQuantity += item.quantity;
+        existing.subtotalKopecks += item.lineTotalKopecks ?? 0;
         etaMap.set(key, existing);
       }
-    } else if (item.status === 'pending') {
-      pendingCount += 1;
-    } else if (item.status === 'queued') {
-      queuedCount += 1;
-    } else if (item.status === 'clarification') {
-      clarificationCount += 1;
+    } else {
+      unprocessedQuantity += item.quantity;
+      if (item.status === 'pending') {
+        pendingCount += 1;
+      } else if (item.status === 'queued') {
+        queuedCount += 1;
+      } else if (item.status === 'clarification') {
+        clarificationCount += 1;
+      }
     }
   }
 
   const shippingGroups: ShippingGroup[] = Array.from(etaMap.entries())
     .sort(([a], [b]) => extractMinDays(a) - extractMinDays(b))
-    .map(([eta, itemIds]) => ({ eta, count: itemIds.length, itemIds }));
+    .map(([eta, group]) => ({
+      eta,
+      count: group.itemIds.length,
+      totalQuantity: group.totalQuantity,
+      subtotalKopecks: group.subtotalKopecks,
+      itemIds: group.itemIds,
+    }));
 
   return {
     totalCount: items.length,
+    totalQuantity,
     matchedCount,
     pendingCount,
     queuedCount,
     clarificationCount,
     unprocessedCount: items.length - matchedCount,
+    unprocessedQuantity,
     matchedTotalKopecks,
     hasSyntheticItems,
     syntheticDeltaKopecks,

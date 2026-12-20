@@ -1,29 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #f3f5f8;
+  --color-canvas: #f7f8fa;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafc;
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
+  --color-surface-subtle: #f3f4f6;
+  --color-surface-hover: #f8fafc;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
 
   --color-ink: #0f172a;
-  --color-ink-secondary: #334155;
+  --color-ink-secondary: #475569;
   --color-ink-muted: #64748b;
+  --color-ink-faint: #94a3b8;
 
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #1e40af;
+  --color-primary: #111827;
+  --color-primary-hover: #1f2937;
+
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
   --color-accent-soft: #eff6ff;
   --color-accent-border: #bfdbfe;
 
-  --color-ok: #065f46;
+  --color-ok: #047857;
+  --color-ok-dot: #059669;
   --color-ok-soft: #ecfdf5;
   --color-ok-border: #a7f3d0;
 
-  --color-warn: #92400e;
+  --color-warn: #b45309;
+  --color-warn-dot: #d97706;
   --color-warn-soft: #fffbeb;
   --color-warn-border: #fde68a;
 
@@ -43,6 +50,7 @@
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   button,

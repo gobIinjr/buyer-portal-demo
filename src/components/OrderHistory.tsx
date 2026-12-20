@@ -10,16 +10,16 @@ export function OrderHistory({ events }: OrderHistoryProps) {
   return (
     <section
       aria-label="История обработки заявки"
-      className="print-card rounded-2xl border border-line bg-surface p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+      className="print-card rounded-lg border border-line bg-surface p-4 sm:p-5"
     >
-      <div className="flex items-center justify-between gap-2 mb-4">
+      <div className="flex items-center justify-between gap-2 mb-3.5">
         <div className="flex items-center gap-2">
           <History className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          <h2 className="text-[15px] font-semibold text-ink tracking-tight">
+          <h2 className="text-[13.5px] font-semibold text-ink tracking-tight">
             События по заявке
           </h2>
         </div>
-        <span className="text-[12px] text-ink-muted tabular-nums">
+        <span className="font-mono text-[11px] text-ink-faint tabular-nums">
           {events.length}
         </span>
       </div>

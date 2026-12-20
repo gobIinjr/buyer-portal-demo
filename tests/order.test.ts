@@ -86,11 +86,15 @@ describe('scenario projections and metrics', () => {
       {
         eta: '2–3 рабочих дня после оплаты',
         count: 7,
+        totalQuantity: 90,
+        subtotalKopecks: 6584400,
         itemIds: [1, 2, 3, 4, 5, 6, 7],
       },
       {
         eta: '5–7 рабочих дней после оплаты',
         count: 2,
+        totalQuantity: 12,
+        subtotalKopecks: 6594200,
         itemIds: [8, 9],
       },
     ]);

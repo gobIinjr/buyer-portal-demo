@@ -1,69 +1,116 @@
-import { Info, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
+import { useState } from 'react';
 import { SUPPLIER_INFO } from '../data/scenarios';
+import type { InvoiceInfo } from '../types/order';
+import { resolveAssetUrl } from '../lib/format';
 
 interface HeaderProps {
-  payerName: string;
   orderNumber: string;
+  invoice: InvoiceInfo;
+  invoiceAvailable: boolean;
+  onDownloadInvoice: () => void;
+  onCopyInvoiceNumber: () => void;
 }
 
-export function Header({ payerName, orderNumber }: HeaderProps) {
+export function Header({
+  orderNumber,
+  invoice,
+  invoiceAvailable,
+  onDownloadInvoice,
+  onCopyInvoiceNumber,
+}: HeaderProps) {
+  const [copied, setCopied] = useState(false);
+  const pdfUrl = resolveAssetUrl(invoice.url);
+
+  const handleCopy = () => {
+    onCopyInvoiceNumber();
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
   return (
-    <header className="bg-surface border-b border-line">
-      <div className="bg-warn-soft border-b border-warn-border no-print">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-2 text-[12px] text-warn">
-          <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <p className="leading-snug">
-            <span className="font-medium">Учебный прототип.</span> Вымышленные
-            реквизиты — счёт DEMO-{orderNumber} не предназначен для реальных платежей.
-          </p>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="h-9 w-9 rounded-lg bg-accent text-white flex items-center justify-center shrink-0"
-            aria-hidden="true"
+    <header className="sticky top-0 z-15 h-[52px] bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 flex items-center justify-between gap-3">
+      {/* Left: Mobile Logo + Breadcrumbs */}
+      <div className="flex items-center gap-2 min-w-0">
+        <div
+          className="lg:hidden h-7 w-7 rounded-md bg-primary text-white flex items-center justify-center shrink-0"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="7.5" />
-              <circle cx="12" cy="12" r="2.75" />
-              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" />
-            </svg>
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-[15px] tracking-tight text-ink truncate">
-                {SUPPLIER_INFO.brand}
-              </span>
-              <span className="hidden sm:inline-block text-line-strong">/</span>
-              <span className="hidden sm:inline-block text-[13px] text-ink-muted truncate">
-                Кабинет покупателя
-              </span>
-            </div>
-            <p className="text-[12px] text-ink-muted truncate leading-tight">
-              {SUPPLIER_INFO.name}
-            </p>
-          </div>
+            <circle cx="12" cy="12" r="7.5" />
+            <circle cx="12" cy="12" r="2.6" />
+          </svg>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden md:flex items-center gap-2 rounded-lg border border-line bg-surface-subtle px-3 py-1.5 text-[12px] text-ink-secondary">
-            <ShieldCheck className="h-3.5 w-3.5 text-ink-muted shrink-0" aria-hidden="true" />
-            <span className="truncate max-w-[220px]">{payerName}</span>
-          </div>
-          <span className="inline-flex items-center rounded-md border border-line bg-surface-subtle px-2.5 py-1 font-mono text-[12px] font-medium text-ink-secondary tabular-nums">
+        <nav
+          aria-label="Путь к заявке"
+          className="flex items-center gap-1.5 text-[12.5px] text-ink-muted min-w-0"
+        >
+          <span className="hidden sm:inline truncate">{SUPPLIER_INFO.brand}</span>
+          <span className="hidden sm:inline text-ink-faint" aria-hidden="true">
+            /
+          </span>
+          <span className="hidden sm:inline">Заявки</span>
+          <span className="hidden sm:inline text-ink-faint" aria-hidden="true">
+            /
+          </span>
+          <span className="font-semibold text-ink font-mono tabular-nums truncate">
             №{orderNumber}
           </span>
-        </div>
+        </nav>
+      </div>
+
+      {/* Right: Training pill + Invoice Copy + Primary PDF Button */}
+      <div className="no-print flex items-center gap-2 shrink-0">
+        <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-medium text-accent whitespace-nowrap">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+          Учебный режим · вымышленные реквизиты
+        </span>
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          title="Скопировать номер счёта"
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium font-mono text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors cursor-pointer tabular-nums"
+        >
+          {copied ? (
+            <Check className="h-3.5 w-3.5 text-ok-dot" aria-hidden="true" />
+          ) : (
+            <Copy className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+          )}
+          <span>{invoice.number}</span>
+        </button>
+
+        {invoiceAvailable ? (
+          <a
+            href={pdfUrl}
+            download={invoice.filename}
+            onClick={onDownloadInvoice}
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[12px] font-medium text-white hover:bg-primary-hover transition-colors whitespace-nowrap"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Скачать счёт PDF</span>
+            <span className="sm:hidden">PDF</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-subtle px-3 py-1.5 text-[12px] font-medium text-ink-faint cursor-not-allowed whitespace-nowrap"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Счёт не готов</span>
+            <span className="sm:hidden">Нет PDF</span>
+          </button>
+        )}
       </div>
     </header>
   );

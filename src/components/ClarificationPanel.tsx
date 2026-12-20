@@ -40,7 +40,7 @@ export function ClarificationPanel({
     return (
       <section
         aria-label="Уточнение по позиции №10"
-        className="no-print rounded-2xl border border-action-border bg-action-soft p-5 sm:p-6"
+        className="no-print rounded-lg border border-action-border bg-action-soft p-4 sm:p-5"
       >
         <div className="flex items-start gap-3">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-action-border text-action">
@@ -131,7 +131,7 @@ export function ClarificationPanel({
     return (
       <section
         aria-label="Подтверждение предложения"
-        className="no-print rounded-2xl border border-accent-border bg-accent-soft p-5 sm:p-6"
+        className="no-print rounded-lg border border-accent-border bg-accent-soft p-4 sm:p-5"
       >
         <div className="flex items-start gap-3">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-accent-border text-accent">

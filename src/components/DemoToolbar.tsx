@@ -40,7 +40,7 @@ export function DemoToolbar({
   return (
     <section
       aria-label="Переключатель состояний для демонстрации прототипа"
-      className="no-print rounded-xl border border-dashed border-line-strong bg-surface/90 px-4 py-3 sm:px-5"
+      className="no-print rounded-lg border border-dashed border-line-strong bg-surface px-3.5 py-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
@@ -49,28 +49,26 @@ export function DemoToolbar({
           className="flex items-center gap-2 text-left sm:cursor-default"
           aria-expanded={expandedMobile}
         >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-surface-subtle border border-line text-ink-secondary shrink-0">
-            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <span className="text-[12px] font-semibold uppercase tracking-wider text-ink-secondary">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-ink-muted shrink-0" aria-hidden="true" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
             Демо-режим состояний
           </span>
-          <span className="hidden lg:inline text-[12px] text-ink-muted font-normal">
-            — переключайте этап обработки и оплату независимо друг от друга
+          <span className="hidden xl:inline text-[11px] text-ink-muted font-normal">
+            — независимое переключение обработки и оплаты
           </span>
           <span className="sm:hidden ml-1 text-ink-muted">
             {expandedMobile ? (
-              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
             )}
           </span>
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="flex sm:hidden items-center gap-1.5">
+          <div className="flex sm:hidden items-center">
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${BADGE_TONE_CLASSES[activeScenario.tone]}`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${BADGE_TONE_CLASSES[activeScenario.tone]}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${DOT_TONE_CLASSES[activeScenario.tone]}`} />
               {activeScenario.shortLabel}
@@ -81,7 +79,7 @@ export function DemoToolbar({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-subtle px-2 py-1 text-[11px] font-medium text-ink-secondary hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>К исходному order.json</span>
@@ -92,14 +90,14 @@ export function DemoToolbar({
 
       <div
         className={`${
-          expandedMobile ? 'mt-3 flex' : 'hidden sm:mt-3 sm:flex'
-        } flex-col xl:flex-row xl:items-center gap-3 pt-3 border-t border-line`}
+          expandedMobile ? 'mt-2.5 flex' : 'hidden sm:mt-2 sm:flex'
+        } flex-col min-[1400px]:flex-row min-[1400px]:items-center gap-2 pt-2 border-t border-line`}
       >
-        <div className="flex-1 min-w-0">
-          <div className="text-[11px] font-medium text-ink-muted mb-1.5">
-            Обработка заявки
-          </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Статус обработки">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Статус обработки">
+            <span className="text-[10px] font-semibold text-ink-faint uppercase tracking-wide mr-0.5">
+              Этап:
+            </span>
             {SCENARIO_ORDER.map((id) => {
               const scenario = ORDER_SCENARIOS[id];
               const isSelected = id === processingStatus;
@@ -116,10 +114,10 @@ export function DemoToolbar({
                       : scenario.label
                   }
                   onClick={() => onSelectProcessingStatus(id)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-ink text-white border-ink shadow-xs'
-                      : 'bg-surface text-ink-secondary border-line hover:border-line-strong hover:text-ink'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface text-ink-secondary border-line hover:bg-surface-subtle hover:text-ink'
                   }`}
                 >
                   <span
@@ -134,16 +132,13 @@ export function DemoToolbar({
           </div>
         </div>
 
-        <div className="hidden xl:block w-px self-stretch bg-line" aria-hidden="true" />
+        <div className="hidden min-[1400px]:block w-px h-4 bg-line shrink-0 mx-0.5" aria-hidden="true" />
 
         <div className="shrink-0">
-          <div className="text-[11px] font-medium text-ink-muted mb-1.5">
-            Оплата{' '}
-            <span className="font-normal">
-              (отдельно от обработки)
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Статус оплаты">
+            <span className="text-[10px] font-semibold text-ink-faint uppercase tracking-wide mr-0.5">
+              Оплата:
             </span>
-          </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Статус оплаты">
             {PAYMENT_STATUS_ORDER.map((id) => {
               const meta = PAYMENT_STATUS_META[id];
               const isSelected = id === paymentStatus;
@@ -155,10 +150,10 @@ export function DemoToolbar({
                   aria-pressed={isSelected}
                   title={meta.label}
                   onClick={() => onSelectPaymentStatus(id)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                     isSelected
                       ? BADGE_TONE_CLASSES[meta.tone]
-                      : 'bg-surface text-ink-secondary border-line hover:border-line-strong hover:text-ink'
+                      : 'bg-surface text-ink-secondary border-line hover:bg-surface-subtle hover:text-ink'
                   }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${DOT_TONE_CLASSES[meta.tone]}`} />
@@ -171,9 +166,9 @@ export function DemoToolbar({
       </div>
 
       {activeScenario.hasSyntheticItem10 && (
-        <p className="mt-2.5 text-[11px] text-ink-muted leading-snug">
-          В этом демо-состоянии для наглядности показана условная расценка позиции №10 (+6 600,00 ₽).
-          Исходные данные <span className="font-mono">order.json</span> и PDF-счёт{' '}
+        <p className="mt-2 text-[11px] text-ink-muted leading-snug">
+          Демо-превью: у позиции №10 показана условная расценка (+6 600,00 ₽). Исходные{' '}
+          <span className="font-mono">order.json</span> и PDF{' '}
           <span className="font-mono">DEMO-853933</span> содержат 9 позиций на 131 786,00 ₽.
         </p>
       )}
